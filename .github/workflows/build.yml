@@ -77,16 +77,16 @@ jobs:
           done
 
       - name: Self-test (analysis, filter design, built VST3 hosted like a DAW)
-        run: ${{ matrix.wrap }} ctest --test-dir build -C Release --output-on-failure
-
-      - name: Validate the Audio Unit
-        if: runner.os == 'macOS'
         run: |
-          lipo -verify_arch arm64 x86_64 "$ARTEFACTS/AU/Mic Matcher.component/Contents/MacOS/Mic Matcher"
-          sudo cp -R "$ARTEFACTS/AU/Mic Matcher.component" /Library/Audio/Plug-Ins/Components/
-          sudo killall -9 AudioComponentRegistrar || true
-          auval -a | grep -i "mic matcher" || true
-          auval -v aufx Mmc1 Mmat
+          set +e
+          ${{ matrix.wrap }} ctest --test-dir build -C Release --output-on-failure 2>&1 | tee selftest.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # logs need a GitHub sign-in to read, annotations don't: put the failed checks there
+            msg=$(grep -E "FAIL|ERROR|rror:|xception|egmentation|bort" selftest.log | head -25 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Self-test failed::$msg"
+          fi
+          exit "$status"
 
       - name: Package
         run: |
@@ -108,11 +108,45 @@ jobs:
           esac
           ls -l
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ env.PACKAGE }}
           path: dist/${{ env.PACKAGE }}.*
           if-no-files-found: error
+
+      # after the upload, so the package is there even if this fails (the job still fails)
+      - name: Validate the Audio Unit
+        if: runner.os == 'macOS'
+        run: |
+          comp="$ARTEFACTS/AU/Mic Matcher.component"
+          archs=$(lipo "$comp/Contents/MacOS/Mic Matcher" -archs) # usage: lipo <file> <command>
+          echo "architectures: $archs"
+          for a in arm64 x86_64; do
+            case " $archs " in
+              *" $a "*) ;;
+              *) echo "::error title=Audio Unit::$a missing from the universal binary ($archs)"; exit 1 ;;
+            esac
+          done
+          sudo mkdir -p /Library/Audio/Plug-Ins/Components
+          sudo cp -R "$comp" /Library/Audio/Plug-Ins/Components/
+          sudo killall -9 AudioComponentRegistrar 2>/dev/null || true
+          # wait until macOS has registered the new component
+          for i in $(seq 1 20); do
+            if auval -a 2>/dev/null | grep "aufx Mmc1 Mmat" > /dev/null; then break; fi
+            sleep 3
+          done
+          auval -a 2>/dev/null | grep "Mmat" || echo "Mic Matcher is not in auval's component list"
+          set +e
+          auval -v aufx Mmc1 Mmat > auval.log 2>&1
+          status=$?
+          cat auval.log
+          if [ "$status" -ne 0 ]; then
+            # logs need a GitHub sign-in to read, annotations don't: put the essentials there
+            msg=$( { grep -i -E "error|fail|didn't|cannot|not found" auval.log | head -25; echo "--- last lines:"; tail -12 auval.log; } \
+                   | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=auval failed (exit $status)::$msg"
+          fi
+          exit "$status"
 
   release:
     # Pushing a tag like v1.0.0 creates a draft release with all three packages.
@@ -123,7 +157,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true

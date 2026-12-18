@@ -6,23 +6,49 @@ each mic. It measures the difference and applies a matching minimum-phase EQ liv
 
 ## Download
 
-Every push is built and tested on all three platforms by GitHub Actions. The packages are under
-**Actions → Build → (a run) → Artifacts**. Tagged versions are attached to the **Releases**.
-
-| Package | Contains |
+| | |
 |---|---|
-| `MicMatcher-windows-x64.zip` | `Mic Matcher.vst3`, `Mic Matcher.exe` (Standalone), `LICENSE.txt` |
-| `MicMatcher-macos-universal.zip` | `Mic Matcher.vst3`, `Mic Matcher.component` (AU), `Mic Matcher.app`, `install.sh`, `LICENSE.txt`. Apple Silicon and Intel, macOS 11 or later |
-| `MicMatcher-linux-x64.tar.gz` | `Mic Matcher.vst3`, `Mic Matcher` (Standalone), `install.sh`, `LICENSE.txt`. Any distribution with glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36, ...) |
+| **Windows** 10 or later, 64-bit | [**Download for Windows**](https://github.com/Timon-Schneider/Mic-Matcher/releases/latest/download/MicMatcher-windows-x64.zip) |
+| **macOS** 11 or later, Apple Silicon and Intel | [**Download for macOS**](https://github.com/Timon-Schneider/Mic-Matcher/releases/latest/download/MicMatcher-macos-universal.zip) |
+| **Linux** 64-bit (Ubuntu 22.04, Debian 12, Fedora 36 or newer) | [**Download for Linux**](https://github.com/Timon-Schneider/Mic-Matcher/releases/latest/download/MicMatcher-linux-x64.tar.gz) |
 
-**Windows:** copy `Mic Matcher.vst3` to `C:\Program Files\Common Files\VST3`.
+Older versions: [all releases](https://github.com/Timon-Schneider/Mic-Matcher/releases)
 
-**macOS and Linux:** unpack and run `./install.sh` in the unpacked folder. It copies the plugins to
-`~/Library/Audio/Plug-Ins/VST3` and `.../Components` (macOS) or `~/.vst3` (Linux). The macOS builds
-are not notarised by Apple, so macOS blocks downloaded copies; `install.sh` removes that block from
-the plugins it installs. For the Standalone app, right-click it and choose **Open** the first time.
+## Install
 
-Then rescan plugins in your DAW.
+### Windows
+
+1. Open the downloaded zip file and click **Extract all**.
+2. In the extracted folder, copy the folder **Mic Matcher.vst3**.
+3. Open File Explorer, paste `C:\Program Files\Common Files\VST3` into its address bar, press Enter,
+   and paste the folder there. Allow it when Windows asks for administrator permission.
+4. Start your DAW and let it scan for new plugins.
+
+To use Mic Matcher without a DAW, start **Mic Matcher.exe** from the extracted folder. If Windows
+says "Windows protected your PC", click **More info**, then **Run anyway**.
+
+### macOS
+
+1. Double-click the downloaded zip file to unpack it (Safari may already have done that).
+2. Open **Terminal**: press ⌘ Space, type `Terminal` and press Return.
+3. Type `bash ` (with a space after it), drag the file **install.sh** from the unpacked folder into
+   the Terminal window, and press Return.
+4. Start your DAW and let it scan for new plugins.
+
+This installs the VST3 and Audio Unit plugins and puts the Mic Matcher app into your Applications
+folder. Mic Matcher isn't notarised by Apple (that needs a paid developer account), so macOS would
+block it if you copied it by hand; the installer tells macOS to allow it.
+
+### Linux
+
+1. Extract the downloaded archive (right-click it, **Extract here**).
+2. Right-click in the extracted folder, choose **Open in Terminal**, type `./install.sh` and press Enter.
+3. Start your DAW and let it scan for new plugins.
+
+The Standalone app is the file **Mic Matcher** in the extracted folder.
+
+To uninstall, delete `Mic Matcher.vst3` from the VST3 folder again (Windows), or run the installer
+with `--uninstall` (macOS, Linux).
 
 ## Use
 
@@ -139,6 +165,9 @@ cmake --build build --parallel
 
 The plugins end up in `build/MicMatcher_artefacts/Release/` (`VST3/`, `AU/`, `Standalone/`).
 
+GitHub Actions builds and tests every push on all three platforms; the packages of each run are under
+**Actions → Build → (the run) → Artifacts**.
+
 ### Installing your own build
 
 Windows: `tools\install-vst3.ps1` copies the VST3 to `C:\Program Files\Common Files\VST3`,
@@ -179,11 +208,6 @@ parameter overrides (`Amount=50`, `Resolution=1/6`, `stereo`, ...), and checks t
 instance restored from the saved state produces identical output. Besides `state.bin` it accepts
 a state as XML (`.xml`, for other JUCE plugins) or the Standalone app's settings file (`.settings`).
 `compare.py` needs numpy and scipy (and matplotlib for `--plot`).
-
-## Releases
-
-Pushing a tag such as `v1.0.0` builds all platforms and creates a draft release with the three
-packages attached. Check it on GitHub and publish it there.
 
 ## License
 

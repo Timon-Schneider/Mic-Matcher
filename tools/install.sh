@@ -4,6 +4,7 @@
 #   tools/install.sh              copy the plugins from the Release build (build/)
 #   tools/install.sh --link       symlink them instead: every rebuild is picked up without reinstalling
 #   ./install.sh                  in an unpacked release download: installs the plugins next to it
+#                                 (on macOS also the Standalone app, into Applications)
 #   tools/install.sh --uninstall  remove them again
 #
 # Options: --from DIR      install from DIR instead of the build folder
@@ -11,6 +12,7 @@
 #          --build DIR     build folder (default build)
 #          --vst3-dir DIR  VST3 destination (default ~/Library/Audio/Plug-Ins/VST3 or ~/.vst3)
 #          --au-dir DIR    Audio Unit destination, macOS only (default ~/Library/Audio/Plug-Ins/Components)
+#          --app-dir DIR   Standalone app destination, macOS only (default /Applications, else ~/Applications)
 #
 # Restart (or rescan in) your DAW afterwards.
 set -euo pipefail
@@ -29,7 +31,7 @@ case "$(uname -s)" in
     *) echo "Unsupported system $(uname -s). On Windows use tools/install-vst3.ps1." >&2; exit 1 ;;
 esac
 
-usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -40,6 +42,7 @@ while [ $# -gt 0 ]; do
         --build)     build="${2:?--build needs a folder}"; shift ;;
         --vst3-dir)  vst3_dir="${2:?--vst3-dir needs a folder}"; shift ;;
         --au-dir)    au_dir="${2:?--au-dir needs a folder}"; shift ;;
+        --app-dir)   app_dir="${2:?--app-dir needs a folder}"; shift ;;
         -h|--help)   usage; exit 0 ;;
         *) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
     esac
@@ -48,6 +51,10 @@ done
 
 vst3_name="Mic Matcher.vst3"
 au_name="Mic Matcher.component"
+app_name="Mic Matcher.app"
+if [ "$os" = mac ] && [ -z "${app_dir:-}" ]; then
+    if [ -w /Applications ]; then app_dir=/Applications; else app_dir="$HOME/Applications"; fi
+fi
 
 refresh_au() {
     # make macOS rescan Audio Units
@@ -55,7 +62,7 @@ refresh_au() {
 }
 
 if [ $uninstall -eq 1 ]; then
-    for p in "$vst3_dir/$vst3_name" ${au_dir:+"$au_dir/$au_name"}; do
+    for p in "$vst3_dir/$vst3_name" ${au_dir:+"$au_dir/$au_name"} ${app_dir:+"$app_dir/$app_name"}; do
         if [ -L "$p" ] || [ -e "$p" ]; then rm -rf "$p"; echo "removed $p"; fi
     done
     refresh_au
@@ -104,6 +111,10 @@ if [ "$os" = mac ]; then
         refresh_au
     else
         echo "(no Audio Unit found at $src_au, skipped)"
+    fi
+    # the Standalone app, from a release download (a build folder's app runs where it is)
+    if [ -n "$from" ] && [ -d "$from/$app_name" ]; then
+        install_bundle "$from/$app_name" "$app_dir"
     fi
 fi
 echo "Done. Restart or rescan your DAW."
