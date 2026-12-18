@@ -92,6 +92,7 @@ jobs:
         run: |
           mkdir -p "dist/$PACKAGE"
           cp -R "$ARTEFACTS/VST3/Mic Matcher.vst3" "dist/$PACKAGE/"
+          cp LICENSE "dist/$PACKAGE/LICENSE.txt"
           case "$RUNNER_OS" in
             Windows)
               cp "$ARTEFACTS/Standalone/Mic Matcher.exe" "dist/$PACKAGE/"

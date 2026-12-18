@@ -11,9 +11,9 @@ Every push is built and tested on all three platforms by GitHub Actions. The pac
 
 | Package | Contains |
 |---|---|
-| `MicMatcher-windows-x64.zip` | `Mic Matcher.vst3`, `Mic Matcher.exe` (Standalone) |
-| `MicMatcher-macos-universal.zip` | `Mic Matcher.vst3`, `Mic Matcher.component` (AU), `Mic Matcher.app`, `install.sh`. Apple Silicon and Intel, macOS 11 or later |
-| `MicMatcher-linux-x64.tar.gz` | `Mic Matcher.vst3`, `Mic Matcher` (Standalone), `install.sh`. Any distribution with glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36, ...) |
+| `MicMatcher-windows-x64.zip` | `Mic Matcher.vst3`, `Mic Matcher.exe` (Standalone), `LICENSE.txt` |
+| `MicMatcher-macos-universal.zip` | `Mic Matcher.vst3`, `Mic Matcher.component` (AU), `Mic Matcher.app`, `install.sh`, `LICENSE.txt`. Apple Silicon and Intel, macOS 11 or later |
+| `MicMatcher-linux-x64.tar.gz` | `Mic Matcher.vst3`, `Mic Matcher` (Standalone), `install.sh`, `LICENSE.txt`. Any distribution with glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36, ...) |
 
 **Windows:** copy `Mic Matcher.vst3` to `C:\Program Files\Common Files\VST3`.
 
@@ -184,3 +184,8 @@ a state as XML (`.xml`, for other JUCE plugins) or the Standalone app's settings
 
 Pushing a tag such as `v1.0.0` builds all platforms and creates a draft release with the three
 packages attached. Check it on GitHub and publish it there.
+
+## License
+
+Mic Matcher is free software under the [GNU Affero General Public License v3.0](LICENSE). It is
+built on [JUCE](https://juce.com), which is used under the same licence.
