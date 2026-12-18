@@ -1,0 +1,24 @@
+# build output
+build/
+dist/
+external/JUCE/
+test-output/
+__pycache__/
+
+# recordings and measurements (large, personal)
+*.wav
+*.aif
+*.aiff
+*.flac
+
+# DAW caches
+peaks/
+*.reapeaks
+
+# editors and operating systems
+.vs/
+.vscode/
+.idea/
+*.user
+.DS_Store
+Thumbs.db
