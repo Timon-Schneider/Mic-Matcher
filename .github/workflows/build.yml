@@ -60,7 +60,7 @@ jobs:
             libxrandr-dev libxrender-dev libxi-dev \
             xvfb xauth
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7 # 6.0.3 or later is needed for SHA-256 repositories
 
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_args }}
